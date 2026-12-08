@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BAGHOLDERS ($BAG) | Base Tokenized Stock Meme Arena</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+  <style>
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500 selection:text-black">
+
+  <!-- NON-U.S. ELIGIBILITY GATE -->
+  <div id="gateModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/95 backdrop-blur-sm">
+    <div class="max-w-md w-full rounded-2xl border border-zinc-800 bg-zinc-900 p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center gap-2 text-amber-400">
+        <span class="text-2xl">&#9888;&#65039;</span>
+        <h2 class="text-lg font-bold text-white">Jurisdiction &amp; Eligibility Notice</h2>
+      </div>
+      <p class="text-sm text-zinc-300 leading-relaxed">
+        <strong>BAGHOLDERS ($BAG)</strong> and its integrated tokenized stock features on Base are strictly intended for <strong class="text-white">non-U.S. persons</strong>. U.S. residents, citizens, or entities are strictly prohibited from accessing or trading via this interface.
+      </p>
+      <button type="button" onclick="confirmNonUS()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm transition cursor-pointer">
+        I Confirm I Am Not a U.S. Person
+      </button>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="border-b border-zinc-800 bg-zinc-950/90 sticky top-0 z-30 backdrop-blur">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-zinc-950 font-black text-sm">
+          $BAG
+        </div>
+        <div>
+          <div class="font-extrabold text-base flex items-center gap-2">
+            BAGHOLDERS
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30">Base Mainnet</span>
+          </div>
+          <p class="text-[11px] text-zinc-400">o1.exchange &bull; Tokenized Stock Meme Arena</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a id="o1HeaderBtn" href="https://o1.exchange" target="_blank" rel="noreferrer"
+           class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold border border-zinc-700 transition">
+          Trade on o1.exchange &#8599;
+        </a>
+        <button type="button" id="connectBtn" onclick="connectWallet()"
+                class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs transition cursor-pointer">
+          Connect Wallet
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-5xl mx-auto px-4 py-8 space-y-8">
+
+    <!-- HERO SECTION -->
+    <section class="rounded-3xl border border-zinc-800 bg-gradient-to-br from-zinc-900 to-zinc-950 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="space-y-3 max-w-xl">
+        <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
+          Base Stocks Maxxing &bull; Round #<span id="roundNumber">1</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
+          Turn Your Red Stock Bags Into On-Chain Clout.
+        </h1>
+        <p class="text-zinc-400 text-sm leading-relaxed">
+          Stake <strong class="text-white">$BAG</strong> to defend your favorite tokenized stock tribe on Base. Hold real <strong class="text-white">TSLAc, MSTRc, or NVDAc</strong> in your wallet to unlock an automatic <span class="text-emerald-400 font-semibold">2x Certified Bagholder Boost</span>.
+        </p>
+      </div>
+
+      <div class="w-full md:w-auto flex flex-col gap-2.5">
+        <a id="o1HeroBtn" href="https://o1.exchange" target="_blank" rel="noreferrer"
+           class="text-center px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-sm transition">
+          Buy $BAG &amp; Stock Pairs on o1.exchange &#8599;
+        </a>
+        <div class="rounded-xl bg-zinc-950 border border-zinc-800 px-4 py-2.5 flex items-center justify-between gap-6 text-xs">
+          <span class="text-zinc-400">Your Copium Score</span>
+          <span class="font-mono font-bold text-amber-400 text-sm"><span id="copiumScore">0</span> PTS</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRIBES SELECTION -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold">Select Your Stock Tribe</h2>
+        <span class="text-xs font-mono text-zinc-400">Total Pool: <span id="totalPool">0</span> $BAG</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Tribe 0 -->
+        <div onclick="selectTribe(0)" id="tribeCard0"
+             class="cursor-pointer rounded-2xl border border-emerald-400 bg-zinc-900 p-5 transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-black bg-gradient-to-r from-rose-500 to-red-600 text-white">$TSLAc</span>
+            <span id="boostBadge0" class="text-[11px] text-zinc-400">1x Base Power</span>
+          </div>
+          <h3 class="font-bold text-base">Team Cybertruck Copium</h3>
+          <p class="text-xs text-zinc-400 mt-1 mb-3">Diamond-handing 40% drawdowns with pure conviction</p>
+          <div class="text-xs font-mono text-zinc-300">Tribe Power: <span id="power0">0</span></div>
+        </div>
+
+        <!-- Tribe 1 -->
+        <div onclick="selectTribe(1)" id="tribeCard1"
+             class="cursor-pointer rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-black bg-gradient-to-r from-amber-500 to-orange-600 text-white">$MSTRc</span>
+            <span id="boostBadge1" class="text-[11px] text-zinc-400">1x Base Power</span>
+          </div>
+          <h3 class="font-bold text-base">Team Leveraged Saylor</h3>
+          <p class="text-xs text-zinc-400 mt-1 mb-3">Infinite convertible debt &amp; laser eyes on Base</p>
+          <div class="text-xs font-mono text-zinc-300">Tribe Power: <span id="power1">0</span></div>
+        </div>
+
+        <!-- Tribe 2 -->
+        <div onclick="selectTribe(2)" id="tribeCard2"
+             class="cursor-pointer rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-black bg-gradient-to-r from-emerald-500 to-green-600 text-white">$NVDAc</span>
+            <span id="boostBadge2" class="text-[11px] text-zinc-400">1x Base Power</span>
+          </div>
+          <h3 class="font-bold text-base">Team Leather Jacket</h3>
+          <p class="text-xs text-zinc-400 mt-1 mb-3">GPUs go brrr, P/E ratio is just a social construct</p>
+          <div class="text-xs font-mono text-zinc-300">Tribe Power: <span id="power2">0</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTION & CERTIFIED BAGHOLDER CARD -->
+    <section class="grid grid-cols-1 md:grid-cols-5 gap-5">
+      <!-- Stake Box -->
+      <div class="md:col-span-3 rounded-2xl border border-zinc-800 bg-zinc-900 p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-base">Rally for <span id="activeTicker" class="text-emerald-400">$TSLAc</span></h3>
+          <span class="text-xs font-mono text-zinc-400">Balance: <span id="bagBalance">0</span> $BAG</span>
+        </div>
+
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1.5">Amount of $BAG to Stake</label>
+          <div class="flex gap-2">
+            <input id="stakeInput" type="number" value="1000" oninput="updateSummary()"
+                   class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 font-mono text-base focus:outline-none focus:border-emerald-400" />
+            <button type="button" onclick="setAmount(1000)" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-mono cursor-pointer">1K</button>
+            <button type="button" onclick="setAmount(5000)" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-mono cursor-pointer">5K</button>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-zinc-950 border border-zinc-800 p-3.5 text-xs space-y-1.5">
+          <div class="flex justify-between">
+            <span class="text-zinc-400">Holder Multiplier</span>
+            <span id="multiplierText" class="font-semibold text-zinc-200">1.0x Base Power</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-zinc-400">Estimated Voting Power</span>
+            <span class="font-mono font-bold text-amber-400"><span id="estPower">1,000</span> PWR</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="approveBtn" onclick="approveBag()"
+                  class="py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs transition cursor-pointer">
+            1. Approve $BAG
+          </button>
+          <button type="button" id="rallyBtn" onclick="rallyTribe()"
+                  class="py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs transition cursor-pointer">
+            2. Rally Tribe
+          </button>
+        </div>
+        <p id="statusMsg" class="text-xs text-zinc-400 font-mono text-center min-h-[18px]"></p>
+      </div>
+
+      <!-- Certified Bagholder Card -->
+      <div class="md:col-span-2 rounded-2xl border border-zinc-800 bg-zinc-900 p-6 flex flex-col justify-between space-y-4">
+        <div class="rounded-2xl border border-zinc-700 bg-zinc-950 p-4 space-y-3">
+          <div class="flex justify-between text-[11px] text-zinc-400">
+            <span>CERTIFIED BAGHOLDER PASS</span>
+            <span class="text-emerald-400 font-mono">BASE</span>
+          </div>
+          <div>
+            <div id="cardTitle" class="text-xl font-black text-white">TSLAc MAXI</div>
+            <p id="cardSubtitle" class="text-xs text-zinc-400">Team Cybertruck Copium</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-800 text-xs">
+            <div>
+              <span class="text-zinc-500 block">Boost Tier</span>
+              <span id="cardTier" class="font-bold text-white">1X RECRUIT</span>
+            </div>
+            <div>
+              <span class="text-zinc-500 block">Status</span>
+              <span class="font-bold text-emerald-400">ACTIVE</span>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" onclick="shareOnX()"
+                class="w-full py-3 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-bold text-xs transition cursor-pointer">
+          Share Bagholder Card on X
+        </button>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-4 text-xs text-zinc-400 flex flex-wrap items-center justify-between gap-2">
+      <span>Network: <strong class="text-zinc-200">Base Mainnet (Chain ID: 8453)</strong></span>
+      <span>Strictly for <strong class="text-zinc-200">Non-U.S. Persons Only</strong></span>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // REPLACE THESE ADDRESSES ONCE YOUR TOKEN AND CONTRACT ARE DEPLOYED
+    // =========================================================================
+    const CONFIG = {
+      BAG_TOKEN: "0x0000000000000000000000000000000000000001",      // Replace with $BAG token address
+      ARENA_CONTRACT: "0x0000000000000000000000000000000000000002", // Replace with BagholderWars contract address
+      O1_URL: "https://o1.exchange",                                // Replace with your $BAG pool URL on o1.exchange
+      STOCKS: [
+        "0x0000000000000000000000000000000000000003", // TSLAc token address on Base
+        "0x0000000000000000000000000000000000000004", // MSTRc token address on Base
+        "0x0000000000000000000000000000000000000005"  // NVDAc token address on Base
+      ]
+    };
+
+    const TRIBES = [
+      { ticker: "TSLAc", name: "Team Cybertruck Copium" },
+      { ticker: "MSTRc", name: "Team Leveraged Saylor" },
+      { ticker: "NVDAc", name: "Team Leather Jacket" }
+    ];
+
+    const ERC20_ABI = [
+      "function balanceOf(address) view returns (uint256)",
+      "function approve(address spender, uint256 amount) returns (bool)"
+    ];
+
+    const ARENA_ABI = [
+      "function currentRoundId() view returns (uint256)",
+      "function rounds(uint256) view returns (uint256, uint256, uint256, uint256, bool)",
+      "function roundTribePower(uint256, uint256) view returns (uint256)",
+      "function copiumScore(address) view returns (uint256)",
+      "function rallyForTribe(uint256 tribeId, uint256 amount)"
+    ];
+
+    let provider = null;
+    let signer = null;
+    let userAddress = null;
+    let selectedTribe = 0;
+    let stockBoosts = [false, false, false];
+
+    window.addEventListener("DOMContentLoaded", function () {
+      try {
+        if (localStorage.getItem("bag_non_us_confirmed") === "true") {
+          document.getElementById("gateModal").style.display = "none";
+        }
+      } catch (e) {}
+      document.getElementById("o1HeaderBtn").href = CONFIG.O1_URL;
+      document.getElementById("o1HeroBtn").href = CONFIG.O1_URL;
+      updateSummary();
+    });
+
+    function confirmNonUS() {
+      try {
+        localStorage.setItem("bag_non_us_confirmed", "true");
+      } catch (e) {}
+      document.getElementById("gateModal").style.display = "none";
+    }
+
+    function setAmount(val) {
+      document.getElementById("stakeInput").value = val;
+      updateSummary();
+    }
+
+    function selectTribe(id) {
+      selectedTribe = id;
+      for (let i = 0; i < 3; i++) {
+        const card = document.getElementById("tribeCard" + i);
+        if (i === id) {
+          card.className = "cursor-pointer rounded-2xl border border-emerald-400 bg-zinc-900 p-5 transition";
+        } else {
+          card.className = "cursor-pointer rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 transition";
+        }
+      }
+      document.getElementById("activeTicker").innerText = "$" + TRIBES[id].ticker;
+      document.getElementById("cardTitle").innerText = TRIBES[id].ticker + " MAXI";
+      document.getElementById("cardSubtitle").innerText = TRIBES[id].name;
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const amt = Number(document.getElementById("stakeInput").value || 0);
+      const boosted = stockBoosts[selectedTribe];
+      const mult = boosted ? 2 : 1;
+      document.getElementById("multiplierText").innerText = boosted
+        ? "2.0x Boost (" + TRIBES[selectedTribe].ticker + " detected)"
+        : "1.0x Base Power";
+      document.getElementById("estPower").innerText = (amt * mult).toLocaleString();
+      document.getElementById("cardTier").innerText = boosted ? "2X DIAMOND HANDS" : "1X RECRUIT";
+    }
+
+    async function connectWallet() {
+      if (typeof window.ethereum === "undefined") {
+        setStatus("Please open this URL inside your mobile wallet browser (MetaMask / Coinbase Wallet).");
+        return;
+      }
+      if (typeof window.ethers === "undefined") {
+        setStatus("Web3 library is still loading. Please refresh and try again.");
+        return;
+      }
+      try {
+        setStatus("Connecting wallet...");
+        provider = new ethers.BrowserProvider(window.ethereum);
+        await provider.send("eth_requestAccounts", []);
+        const network = await provider.getNetwork();
+        if (network.chainId !== 8453n) {
+          try {
+            await window.ethereum.request({
+              method: "wallet_switchEthereumChain",
+              params: [{ chainId: "0x2105" }]
+            });
+          } catch (switchErr) {
+            setStatus("Please switch your wallet network to Base Mainnet.");
+            return;
+          }
+        }
+        signer = await provider.getSigner();
+        userAddress = await signer.getAddress();
+        document.getElementById("connectBtn").innerText =
+          userAddress.slice(0, 6) + "..." + userAddress.slice(-4);
+        setStatus("Wallet connected on Base Mainnet.");
+        await loadChainData();
+      } catch (err) {
+        setStatus("Wallet connection cancelled.");
+      }
+    }
+
+    async function loadChainData() {
+      if (!provider || !userAddress) return;
+      try {
+        const bag = new ethers.Contract(CONFIG.BAG_TOKEN, ERC20_ABI, provider);
+        const bal = await bag.balanceOf(userAddress);
+        document.getElementById("bagBalance").innerText = Number(ethers.formatEther(bal)).toLocaleString();
+
+        for (let i = 0; i < 3; i++) {
+          const stk = new ethers.Contract(CONFIG.STOCKS[i], ERC20_ABI, provider);
+          const sBal = await stk.balanceOf(userAddress);
+          stockBoosts[i] = sBal > 0n;
+          const badge = document.getElementById("boostBadge" + i);
+          if (stockBoosts[i]) {
+            badge.innerText = "2x Boost Active";
+            badge.className = "text-[11px] font-bold text-emerald-400";
+          }
+        }
+
+        const arena = new ethers.Contract(CONFIG.ARENA_CONTRACT, ARENA_ABI, provider);
+        const rId = await arena.currentRoundId();
+        const activeR = rId > 0n ? rId : 1n;
+        document.getElementById("roundNumber").innerText = activeR.toString();
+
+        const rData = await arena.rounds(activeR);
+        document.getElementById("totalPool").innerText = Number(ethers.formatEther(rData[2])).toLocaleString();
+
+        for (let i = 0; i < 3; i++) {
+          const pwr = await arena.roundTribePower(activeR, i);
+          document.getElementById("power" + i).innerText = Number(ethers.formatEther(pwr)).toLocaleString();
+        }
+
+        const score = await arena.copiumScore(userAddress);
+        document.getElementById("copiumScore").innerText = score.toString();
+        updateSummary();
+      } catch (e) {
+        setStatus("Ready. Update CONFIG addresses once contracts are deployed.");
+      }
+    }
+
+    async function approveBag() {
+      if (!signer) {
+        await connectWallet();
+        return;
+      }
+      try {
+        setStatus("Sending Approve transaction...");
+        const rawAmt = document.getElementById("stakeInput").value || "0";
+        const amt = ethers.parseEther(rawAmt);
+        const bag = new ethers.Contract(CONFIG.BAG_TOKEN, ERC20_ABI, signer);
+        const tx = await bag.approve(CONFIG.ARENA_CONTRACT, amt);
+        await tx.wait();
+        setStatus("Approval confirmed! Now click 2. Rally Tribe.");
+      } catch (e) {
+        setStatus("Approval failed or rejected.");
+      }
+    }
+
+    async function rallyTribe() {
+      if (!signer) {
+        await connectWallet();
+        return;
+      }
+      try {
+        setStatus("Submitting Rally transaction...");
+        const rawAmt = document.getElementById("stakeInput").value || "0";
+        const amt = ethers.parseEther(rawAmt);
+        const arena = new ethers.Contract(CONFIG.ARENA_CONTRACT, ARENA_ABI, signer);
+        const tx = await arena.rallyForTribe(selectedTribe, amt);
+        await tx.wait();
+        setStatus("Rally confirmed! On-chain standings updated.");
+        await loadChainData();
+      } catch (e) {
+        setStatus("Rally failed. Make sure $BAG is approved and the round is active.");
+      }
+    }
+
+    function setStatus(msg) {
+      document.getElementById("statusMsg").innerText = msg;
+    }
+
+    function shareOnX() {
+      const amt = document.getElementById("stakeInput").value || "0";
+      const t = TRIBES[selectedTribe].ticker;
+      const boost = stockBoosts[selectedTribe] ? "Certified 2x Bagholder Boost unlocked! " : "";
+      const text = encodeURIComponent(
+        "I just rallied " + amt + " $BAG for " + t + " on @buildonbase! " + boost + "Trade on @o1_exchange #StocksMaxxing"
+      );
+      window.open("https://x.com/intent/tweet?text=" + text, "_blank");
+    }
+  </script>
+</body>
+</html>
